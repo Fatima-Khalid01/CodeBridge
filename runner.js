@@ -55,13 +55,13 @@ function pythonToJS(src) {
  return {code:out.join('\n'),warnings};
 }
 function braceToJS(src,lang){
- const out=[],warnings=[];let depth=0,classDepth=0,className='';
+ const out=[],warnings=[];let depth=0,classDepth=0,className='',classFields=[];
  const strip=t=>t.replace(/\b(?:public|private|protected|static|final|abstract|synchronized|volatile|native)\s+/g,'');
  for(let s0 of src.replace(/\/\*[\s\S]*?\*\//g,'').split(/\r?\n/)){
   let s=s0.replace(/\/\/.*$/,'').trim();if(!s)continue;
   if(/^#include\b|^import\b|^package\b|^using\s+namespace\b|^@Override\b/.test(s))continue;
   if(/^public\s+class\s+/.test(s))s=s.replace(/^public\s+/,'');
-  const cm=s.match(/^class\s+(\w+)/);if(cm)className=cm[1];
+  const cm=s.match(/^class\s+(\w+)/);if(cm){className=cm[1];classFields=[];}
   if(/^(?:public\s+)?static\s+void\s+main\s*\(/.test(s))s=s.replace(/^(?:public\s+)?static\s+void\s+main\s*\([^)]*\)/,'main()');
   if(/^(?:int|void|double|float|long|short|char)\s+main\s*\(/.test(s))s=s.replace(/^(?:int|void|double|float|long|short|char)\s+main\s*\(\s*(?:void)?\s*\)/,'function main()');
   s=s.replace(/System\.out\.println\s*\(/g,'print(').replace(/System\.out\.print\s*\(/g,'print(').replace(/System\.out\.printf\s*\(/g,'cprint(').replace(/\bprintf\s*\(/g,'cprint(').replace(/\bputs\s*\(/g,'print(');
@@ -76,6 +76,7 @@ function braceToJS(src,lang){
   s=strip(s);
   s=s.replace(/\b([A-Z]\w*)\s+([a-z_]\w*)\s*=/g,'let $2 =');
   const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+\w+\s*;$/.test(s);
+  if(isClassField){const fm=s.match(/(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+(\w+)\s*;/);if(fm)classFields.push(fm[1]);}
   let meth=null;
   if(classDepth>0&&className&&s.startsWith(className+'(')){
    const rawArgs=s.slice(className.length+1,s.indexOf(')'));
@@ -86,6 +87,7 @@ function braceToJS(src,lang){
   if(isClassField)s=s.replace(/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+(\w+)\s*;$/,'$1;');
   else s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+([A-Za-z_]\w*)/g,'let $1');
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
+  if(classDepth>1&&!/^\s*this\./.test(s)&&!/^\s*(?:constructor|[A-Za-z_]\w*)\s*\(/.test(s)){classFields.forEach(field=>{s=s.replace(new RegExp('(?<![.\\w])'+field+'(?![\\w])','g'),'this.'+field);});}
   if(/\bscanf\s*\(/.test(s)){warnings.push('C scanf is not emulated; initialise the value directly or use Java Scanner.');s='// scanf not emulated';}
   if(/\bcout\s*<</.test(s)){warnings.push('C++ streams are not supported by this C/Java runner.');s='// C++ stream not supported';}
   out.push(s);
