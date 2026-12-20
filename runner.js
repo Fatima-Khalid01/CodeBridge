@@ -7,7 +7,7 @@ function pyExpr(e, classes) {
  let s=e.trim();
  const tick=String.fromCharCode(96);
  s=s.replace(/\bf(['"])([\s\S]*?)\1/g,(_,q,b)=>tick+b.replace(/\{([^}]+)\}/g,tick+' + ($1) + '+tick)+tick);
- s=s.replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/\bNone\b/g,'null').replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\s+/g,'!').replace(/\bis\s+not\b/g,'!==').replace(/\bis\b/g,'===').replace(/\bself\b/g,'this');
+ s=s.replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/\bNone\b/g,'null').replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\s+/g,'!').replace(/\bis\s+not\b/g,'!==').replace(/\bis\b/g,'===').replace(/\bself\b/g,'this').replace(/\.append\s*\(/g,'.push(');
  classes.forEach(n=>{s=s.replace(new RegExp('\\b'+n+'\\s*\\(','g'),'new '+n+'(');});
  return s;
 }
@@ -68,6 +68,9 @@ function braceToJS(src,lang){
   s=s.replace(/Scanner\s+(\w+)\s*=\s*new\s+Scanner\s*\(System\.in\)\s*;/g,'var $1 = { nextInt: () => Number(input()), nextLine: () => input() };');
   s=s.replace(/for\s*\(\s*(?:int|long|short|var)\s+/g,'for (let ').replace(/for\s*\(\s*(?:String|char)\s+(\w+)\s*:\s*/g,'for (let $1 of ');
   s=s.replace(/\bnew\s+(?:int|double|float|boolean|String)\s*\[\s*(\d+)\s*\]/g,'Array($1).fill(0)');
+  s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s*\[\s*\]\s+(\w+)\s*=\s*\{/g,'let $1 = [');
+  s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*=\s*\{/g,'let $1 = [');
+  s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;/g,'let $1 = Array($2).fill(0);');
   s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s+(\w+)\s*\[\s*\]\s*=\s*\{/g,'let $1 = [');
   s=strip(s);
   s=s.replace(/\b([A-Z]\w*)\s+([a-z_]\w*)\s*=/g,'let $2 =');
@@ -95,7 +98,7 @@ function runAssembly(src,print,input){
  const labels=new Map(),mem=new Map(),p=[],r={AX:0,BX:0,CX:0,DX:0,SI:0,DI:0,BP:0,SP:0,IP:0},f={zf:false,sf:false,cf:false,of:false},stack=[];
  const clean=s=>s.replace(/;.*$/,'').trim();
  for(const raw of src.split(/\r?\n/)){const s=clean(raw);if(!s)continue;const d=s.match(/^(\w+)\s+(db|dw|dd|dq)\s+(.+)$/i);if(d){let v=d[3].trim();if(/^['"].*['"]$/.test(v))v=v.slice(1,-1);const a=v.split(',').map(x=>x.trim());mem.set(d[1],a.length===1?(/^-?\d+$/.test(a[0])?Number(a[0]):v):a.map(x=>/^-?\d+$/.test(x)?Number(x):x.replace(/^['"]|['"]$/g,'')));continue;}if(/^(section|global|extern|bits|default|org|segment|ends|\.model|\.stack)\b/i.test(s))continue;const l=s.match(/^(\w+):$/);if(l){labels.set(l[1],p.length);continue;}p.push(s);}
- const set=(k,v)=>{k=k.toUpperCase();v=Math.trunc(number(v));if(/^(AL|BL|CL|DL)$/.test(k)){const b=k[0]+'X';r[b]=(r[b]&0xff00)|(v&255);}else if(/^(AH|BH|CH|DH)$/.test(k)){const b=k[0]+'X';r[b]=(r[b]&255)|((v&255)<<8);}else if(k in r)r[k]=v&65535;};
+ const set=(k,v)=>{k=k.toUpperCase();v=(typeof v==='string'||Array.isArray(v))?v:Math.trunc(number(v));if(/^(AL|BL|CL|DL)$/.test(k)){const b=k[0]+'X';r[b]=(r[b]&0xff00)|(v&255);}else if(/^(AH|BH|CH|DH)$/.test(k)){const b=k[0]+'X';r[b]=(r[b]&255)|((v&255)<<8);}else if(k in r)r[k]=(typeof v==='string'||Array.isArray(v))?v:v&65535;};
  const get=k=>{k=k.toUpperCase();if(/^(AL|BL|CL|DL)$/.test(k))return r[k[0]+'X']&255;if(/^(AH|BH|CH|DH)$/.test(k))return(r[k[0]+'X']>>8)&255;return r[k];};
  const val=t=>{t=t.trim();if(/^-?\d+$/.test(t))return Number(t);if(/^[0-9a-f]+h$/i.test(t))return parseInt(t.slice(0,-1),16);if(/^\[.+\]$/.test(t))return mem.get(t.slice(1,-1))??0;const x=get(t);return x===undefined?(mem.get(t)??0):x;};
  const put=(d,v)=>{d=d.trim();if(/^\[.+\]$/.test(d))mem.set(d.slice(1,-1),v);else set(d,v);};
