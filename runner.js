@@ -59,6 +59,7 @@ function braceToJS(src,lang){
  const strip=t=>t.replace(/\b(?:public|private|protected|static|final|abstract|synchronized|volatile|native)\s+/g,'');
  for(let s0 of src.replace(/\/\*[\s\S]*?\*\//g,'').split(/\r?\n/)){
   let s=s0.replace(/\/\/.*$/,'').trim();if(!s)continue;
+  const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s+\w+\s*;$/.test(s);
   if(/^#include\b|^import\b|^package\b|^using\s+namespace\b|^@Override\b/.test(s))continue;
   if(/^public\s+class\s+/.test(s))s=s.replace(/^public\s+/,'');
   const cm=s.match(/^class\s+(\w+)/);if(cm)className=cm[1];
@@ -77,7 +78,8 @@ function braceToJS(src,lang){
    s='constructor('+args+')'+(s.includes('{')?' {':'');
   }else{meth=s.match(/^(?:void|int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\(([^)]*)\)\s*(\{)?$/);}
   if(meth){const args=meth[2].replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+(\w+)/g,'$1');const inClass=depth>0&&classDepth>0;const constructor=inClass&&meth[1]===className;s=(inClass?(constructor?'constructor':meth[1]):'function '+meth[1])+'('+args+')'+(meth[3]||'');}
-  s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+([A-Za-z_]\w*)/g,'let $1');
+  if(isClassField)s=s.replace(/^(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*;$/,'$1;');
+  else s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+([A-Za-z_]\w*)/g,'let $1');
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
   if(/\bscanf\s*\(/.test(s)){warnings.push('C scanf is not emulated; initialise the value directly or use Java Scanner.');s='// scanf not emulated';}
   if(/\bcout\s*<</.test(s)){warnings.push('C++ streams are not supported by this C/Java runner.');s='// C++ stream not supported';}
