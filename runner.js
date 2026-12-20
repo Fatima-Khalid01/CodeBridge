@@ -71,10 +71,11 @@ function braceToJS(src,lang){
   s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s*\[\s*\]\s+(\w+)\s*=\s*\{/g,'let $1 = [');
   s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*=\s*\{/g,'let $1 = [');
   s=s.replace(/(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;/g,'let $1 = Array($2).fill(0);');
-  s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s+(\w+)\s*\[\s*\]\s*=\s*\{/g,'let $1 = [');
+  s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s*\[\s*\]\s+(\w+)\s*=/g,'let $1 =');
+  s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s+(\w+)\s*\[\s*\d+\s*\]\s*=\s*\{/g,'let $1 = [');
   s=strip(s);
   s=s.replace(/\b([A-Z]\w*)\s+([a-z_]\w*)\s*=/g,'let $2 =');
-  const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s+\w+\s*;$/.test(s);
+  const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+\w+\s*;$/.test(s);
   let meth=null;
   if(classDepth>0&&className&&s.startsWith(className+'(')){
    const rawArgs=s.slice(className.length+1,s.indexOf(')'));
@@ -82,8 +83,8 @@ function braceToJS(src,lang){
    s='constructor('+args+')'+(s.includes('{')?' {':'');
   }else{meth=s.match(/^(?:void|int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\(([^)]*)\)\s*(\{)?$/);}
   if(meth){const args=meth[2].replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+(\w+)/g,'$1');const inClass=depth>0&&classDepth>0;const constructor=inClass&&meth[1]===className;s=(inClass?(constructor?'constructor':meth[1]):'function '+meth[1])+'('+args+')'+(meth[3]||'');}
-  if(isClassField)s=s.replace(/^(?:int|double|float|long|short|char|boolean|String)\s+(\w+)\s*;$/,'$1;');
-  else s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+([A-Za-z_]\w*)/g,'let $1');
+  if(isClassField)s=s.replace(/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+(\w+)\s*;$/,'$1;');
+  else s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+([A-Za-z_]\w*)/g,'let $1');
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
   if(/\bscanf\s*\(/.test(s)){warnings.push('C scanf is not emulated; initialise the value directly or use Java Scanner.');s='// scanf not emulated';}
   if(/\bcout\s*<</.test(s)){warnings.push('C++ streams are not supported by this C/Java runner.');s='// C++ stream not supported';}
