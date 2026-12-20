@@ -227,7 +227,7 @@
       if (!line) continue;
       const data = line.match(/^([A-Za-z_]\w*)\s+(?:db|dw|dd|dq)\s+(.+)$/i);
       if (data) { variables.set(safe(data[1]), data[2].split(',')[0].trim()); continue; }
-      if (/^[A-Za-z_]\\w*\\s+equ\\b/i.test(line)) continue;
+      if (/^[A-Za-z_]\w*\s+equ\b/i.test(line)) continue;
       if (/^(section|global|bits|default)\b/i.test(line) || /^\.?data\b/i.test(line) || /^\.?text\b/i.test(line)) continue;
       instructions.push(line);
     }
