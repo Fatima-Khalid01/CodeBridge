@@ -3,7 +3,8 @@ const { run } = require('../runner');
 
 function expect(language, code, expected) {
   const result = run(code, language);
-  if (result.error) console.log('GENERATED ' + language + ':\\n' + result.generated);\n  assert.equal(result.error, undefined, language + ' runtime error: ' + (result.error || ''));
+  if (result.error) console.log('GENERATED ' + language + ':\n' + result.generated);
+  assert.equal(result.error, undefined, language + ' runtime error: ' + (result.error || ''));
   assert.equal(result.output, expected, language + ' output mismatch');
 }
 
