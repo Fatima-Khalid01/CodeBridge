@@ -53,7 +53,7 @@
     let sawSupportedWrite = false, sawExit = false;
     for (const raw of code.split(/\r?\n/)) {
       const line = clean(raw);
-      if (!line || /^(section|global|bits|default)\b/i.test(line) || /^\.?(data|text)\b/i.test(line) || /^[A-Za-z_]\w*:$/.test(line)) continue;
+      if (!line || /^(section|global|bits|default)\b/i.test(line) || /^\.?(data|text)\b/i.test(line) || /^[A-Za-z_]\w*:$/.test(line) || /^[A-Za-z_]\w*\s+(?:db|dw|dd|dq|equ)\b/i.test(line)) continue;
       let m = line.match(/^mov\s+(r[a-z]+)\s*,\s*(.+)$/i);
       if (m) { regs.set(m[1].toLowerCase(), parseImmediate(m[2])); continue; }
       m = line.match(/^xor\s+(r[a-z]+)\s*,\s*\1$/i);
