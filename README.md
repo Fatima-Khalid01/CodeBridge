@@ -28,7 +28,7 @@ Download or clone the repository, then open `index.html` in a modern browser. No
 
 **C:** simple `main` programs, variables, arithmetic, conditions, loops, `printf` / `puts`, and basic function definitions. basic interactive `scanf` patterns with `%d`, `%i`, `%f`, `%s` and `%c` are supported.
 
-**8086 Assembly:** a learning subset of MOV, ADD, SUB, INC, DEC, CMP, basic conditional jumps, LOOP, PUSH/POP, CALL/RET, selected bitwise operations and a small DOS interrupt output/input subset.
+**Assembly:** an 8086 learning subset of MOV, arithmetic, CMP, basic jumps, LOOP, stack operations and selected DOS interrupts; plus a Linux x86-64 NASM subset for `db`, `equ $ - label`, `write` (syscall 1) and `exit` (syscall 60). The Linux syscall runner writes supported ASCII strings to stdout.
 
 This is not a full Python/C/Java compiler or a cycle-accurate 8086 emulator. Advanced language syntax, third-party libraries, full Java APIs, pointers, complex memory access, file operations, graphics, threading, many C input patterns and many operating-system/BIOS Assembly services are not supported.
 
