@@ -88,7 +88,7 @@ function braceToJS(src,lang){
   if(isClassField)s=s.replace(/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+(\w+)\s*;$/,'$1;');
   else s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+([A-Za-z_]\w*)/g,'let $1');
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
-  if(classDepth>1&&!isClassField&&!/^\s*this\./.test(s)&&!/^\s*(?:constructor|[A-Za-z_]\w*)\s*\(/.test(s)){allFieldNames.forEach(field=>{s=s.replace(new RegExp('(?<![.\\w])'+field+'(?![\\w])','g'),'this.'+field);});}
+  if(classDepth>1&&!isClassField&&!/^\s*this\./.test(s)&&!(/^\s*(?:constructor|[A-Za-z_]\w*)\s*\(/.test(s)&&!/^\s*(?:if|for|while|switch|catch)\b/.test(s))){allFieldNames.forEach(field=>{s=s.replace(new RegExp('(?<![.\\w])'+field+'(?![\\w])','g'),'this.'+field);});}
   if(/\bscanf\s*\(/.test(s)){warnings.push('C scanf is not emulated; initialise the value directly or use Java Scanner.');s='// scanf not emulated';}
   if(/\bcout\s*<</.test(s)){warnings.push('C++ streams are not supported by this C/Java runner.');s='// C++ stream not supported';}
   out.push(s);
