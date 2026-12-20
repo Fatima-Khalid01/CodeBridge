@@ -53,17 +53,25 @@
     };
     const getReg = name => {
       const key = name.toLowerCase();
-      if (regs.has(key)) return regs.get(key);
-      const alias = key.match(/^(r?)([abcd])([lh])$/);
+      const alias = key.match(/^([abcd])([lh])$/);
       if (alias) {
-        const base = alias[1] ? 'r' + alias[2] + 'x' : alias[2] + 'x';
-        const full = regs.get(base);
-        if (typeof full === 'number') return alias[3] === 'h' ? (full >> 8) & 255 : full & 255;
+        const full = regs.get(alias[1] + 'x');
+        if (typeof full === 'number') return alias[2] === 'h' ? (full >> 8) & 255 : full & 255;
+        return undefined;
       }
-      return undefined;
+      return regs.get(key);
     };
     const setReg = (name, value) => {
       const key = name.toLowerCase();
+      const alias = key.match(/^([abcd])([lh])$/);
+      if (alias) {
+        const base = alias[1] + 'x';
+        const previous = regs.get(base);
+        const full = typeof previous === 'number' ? previous : 0;
+        const part = typeof value === 'number' ? value & 255 : 0;
+        regs.set(base, alias[2] === 'h' ? ((full & 255) | (part << 8)) : ((full & 0xff00) | part));
+        return;
+      }
       regs.set(key, value);
     };
     const emitted = [];
