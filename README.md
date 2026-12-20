@@ -26,7 +26,7 @@ Download or clone the repository, then open `index.html` in a modern browser. No
 
 **Java:** simple classes and objects, fields, constructors, methods, a Main class, variables, arithmetic, conditionals, loops, arrays in common forms, `System.out.println`, and a basic Scanner input prompt.
 
-**C:** simple `main` programs, variables, arithmetic, conditions, loops, `printf` / `puts`, and basic function definitions. `scanf` is not emulated yet.
+**C:** simple `main` programs, variables, arithmetic, conditions, loops, `printf` / `puts`, and basic function definitions. basic interactive `scanf` patterns with `%d`, `%i`, `%f`, `%s` and `%c` are supported.
 
 **8086 Assembly:** a learning subset of MOV, ADD, SUB, INC, DEC, CMP, basic conditional jumps, LOOP, PUSH/POP, CALL/RET, selected bitwise operations and a small DOS interrupt output/input subset.
 
