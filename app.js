@@ -190,7 +190,7 @@ double_value:
     sync(); showWarnings([]); setStatus(source.value + ' classroom example loaded.', 'success');
   });
   $('oopBtn').addEventListener('click', () => {
-    if (source.value === 'Assembly') source.value = 'Java';
+    if (source.value !== 'Python' && source.value !== 'Java') source.value = 'Java';
     input.value = oopExamples[source.value] || oopExamples.Java;
     output.value = ''; $('outputCount').textContent = 'Waiting for translation';
     sync(); showWarnings([]); setStatus(source.value + ' OOP / structured-data example loaded.', 'success');
