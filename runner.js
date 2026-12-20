@@ -91,7 +91,7 @@ function braceToJS(src,lang){
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
   if(classDepth>1&&!isClassField&&!/^\s*this\./.test(s)&&!/^\s*constructor\s*\(/.test(s)){allFieldNames.forEach(field=>{s=s.replace(new RegExp('(?<![.\\w])'+field+'(?![\\w])','g'),'this.'+field);});}
   const scan=s.match(/^scanf\s*\(\s*["']([^"']*)["']\s*,\s*(.*?)\s*\)\s*;?$/);
-  if(scan){const vars=scan[2].split(',').map(x=>x.trim().replace(/^&/,'')).filter(Boolean),formats=scan[1].match(/%[difs c]/g)||[];if(vars.length!==formats.length||vars.some(v=>!/^[A-Za-z_]\w*$/.test(v))){warnings.push('This scanf pattern is not supported; use one simple variable per %d, %f, %i, %s or %c format.');s='// Unsupported scanf pattern';}else{s=vars.map((v,i)=>v+' = '+(formats[i]==='%s'||formats[i]==='%c'?'input("'+v+':")':'Number(input("'+v+':"))')+';').join(' ');}}
+  if(scan){const vars=scan[2].split(',').map(x=>x.trim().replace(/^&/,'')).filter(Boolean),formats=scan[1].match(/%[difsc]/g)||[];if(vars.length!==formats.length||vars.some(v=>!/^[A-Za-z_]\w*$/.test(v))){warnings.push('This scanf pattern is not supported; use one simple variable per %d, %f, %i, %s or %c format.');s='// Unsupported scanf pattern';}else{s=vars.map((v,i)=>v+' = '+(formats[i]==='%s'||formats[i]==='%c'?'input("'+v+':")':'Number(input("'+v+':"))')+';').join(' ');}}
   else if(/\bscanf\s*\(/.test(s)){warnings.push('Complex scanf format is not supported.');s='// Unsupported scanf pattern';}
   if(/\bcout\s*<</.test(s)){warnings.push('C++ streams are not supported by this C/Java runner.');s='// C++ stream not supported';}
   out.push(s);
