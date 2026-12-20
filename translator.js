@@ -1,7 +1,7 @@
 /* CodeBridge rule-based translator. Runs locally; no AI, network calls or API key. */
 (function (root) {
   'use strict';
-  const REG = new Set(['AX','BX','CX','DX','SI','DI','BP','SP','EAX','EBX','ECX','EDX','ESI','EDI','EBP','ESP','RAX','RBX','RCX','RDX','RSI','RDI','RBP','RSP','RIP','R8','R9','R10','R11','R12','R13','R14','R15','EIP','R8D','R9D','R10D','R11D','R12D','R13D','R14D','R15D','R8W','R9W','R10W','R11W','R12W','R13W','R14W','R15W','R8B','R9B','R10B','R11B','R12B','R13B','R14B','R15B','AL','AH','BL','BH','CL','CH','DL','DH']);
+  const REG = new Set(['AX','BX','CX','DX','SI','DI','BP','SP','EAX','EBX','ECX','EDX','ESI','EDI','EBP','ESP','RAX','RBX','RCX','RDX','RSI','RDI','RBP','RSP','RIP','R8','R9','R10','R11','R12','R13','R14','R15','EIP','R8D','R9D','R10D','R11D','R12D','R13D','R14D','R15D','R8W','R9W','R10W','R11W','R12W','R13W','R14W','R15W','R8B','R9B','R10B','R11B','R12B','R13B','R14B','R15B','AL','AH','BL','BH','CL','CH','DL','DH','CS','DS','ES','SS','FS','GS','FLAGS','EFLAGS','RFLAGS','CR0','CR2','CR3','CR4','DR0','DR1','DR2','DR3','DR6','DR7']);
   const num = s => /^-?\d+(?:\.\d+)?$/.test(s);
   const clean = s => s.replace(/;.*$/, '').trim();
   const valid = s => /^[A-Za-z_]\w*$/.test(s);
@@ -227,6 +227,7 @@
       if (!line) continue;
       const data = line.match(/^([A-Za-z_]\w*)\s+(?:db|dw|dd|dq)\s+(.+)$/i);
       if (data) { variables.set(safe(data[1]), data[2].split(',')[0].trim()); continue; }
+      if (/^[A-Za-z_]\\w*\\s+equ\\b/i.test(line)) continue;
       if (/^(section|global|bits|default)\b/i.test(line) || /^\.?data\b/i.test(line) || /^\.?text\b/i.test(line)) continue;
       instructions.push(line);
     }
