@@ -101,7 +101,65 @@ function braceToJS(src,lang){
  }
  return {code:out.join('\n'),warnings};
 }
+function runLinuxX64(src,print){
+ const data=new Map(),constants=new Map(),regs=new Map();
+ const clean=s=>s.replace(/;.*$/,'').trim();
+ const parseData=value=>{
+  const tokens=value.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|-?\d+|[^,\s]+/g)||[];
+  const parts=tokens.map(token=>{
+   if(/^-?\d+$/.test(token))return Number(token);
+   if(token.startsWith('"')){try{return JSON.parse(token);}catch{return token.slice(1,-1);}}
+   if(token.startsWith("'"))return token.slice(1,-1).replace(/\\n/g,'\n').replace(/\\t/g,'\t');
+   return token;
+  });
+  if(parts.length===1)return parts[0];
+  if(parts.every(x=>typeof x==='number'))return parts;
+  return parts.map(x=>typeof x==='number'?String.fromCharCode(x):String(x)).join('');
+ };
+ for(const raw of src.split(/\r?\n/)){
+  const line=clean(raw);if(!line)continue;
+  let m=line.match(/^([A-Za-z_]\w*)\s+db\s+(.+)$/i);
+  if(m){data.set(m[1],parseData(m[2]));continue;}
+  m=line.match(/^([A-Za-z_]\w*)\s+equ\s+\$\s*-\s*([A-Za-z_]\w*)$/i);
+  if(m){const value=data.get(m[2]);constants.set(m[1],typeof value==='string'?value.length:0);}
+ }
+ const immediate=value=>{
+  const v=value.trim();
+  if(/^-?\d+$/.test(v))return Number(v);
+  if(/^0x[0-9a-f]+$/i.test(v))return parseInt(v,16);
+  if(/^[0-9a-f]+h$/i.test(v))return parseInt(v.slice(0,-1),16);
+  if(constants.has(v))return constants.get(v);
+  if(data.has(v))return {address:v};
+  throw Error('Unsupported Linux x86-64 value: '+v);
+ };
+ let halted=false,steps=0;
+ for(const raw of src.split(/\r?\n/)){
+  const line=clean(raw);if(!line)continue;
+  if(++steps>5000)throw Error('Linux x86-64 instruction limit reached.');
+  if(/^(section|global|bits|default)\b/i.test(line)||/^\.?(data|text)\b/i.test(line)||/^[A-Za-z_]\w*:$/.test(line)||/^[A-Za-z_]\w*\s+(?:db|dw|dd|dq|equ)\b/i.test(line))continue;
+  let m=line.match(/^mov\s+(r[a-z]+)\s*,\s*(.+)$/i);
+  if(m){regs.set(m[1].toLowerCase(),immediate(m[2]));continue;}
+  m=line.match(/^xor\s+(r[a-z]+)\s*,\s*\1$/i);
+  if(m){regs.set(m[1].toLowerCase(),0);continue;}
+  if(/^syscall$/i.test(line)){
+   const n=regs.get('rax');
+   if(n===1&&regs.get('rdi')===1){
+    const pointer=regs.get('rsi'),length=regs.get('rdx');
+    const value=pointer&&pointer.address?data.get(pointer.address):null;
+    if(typeof value!=='string'||typeof length!=='number')throw Error('Linux write syscall needs a supported string address and length.');
+    print(value.slice(0,Math.max(0,length)));
+   }else if(n===60){halted=true;break;}
+   else throw Error('Unsupported Linux syscall number: '+String(n));
+   continue;
+  }
+  if(/^ret$/i.test(line)){halted=true;break;}
+  if(/^nop$/i.test(line))continue;
+  throw Error('Unsupported Linux x86-64 instruction: '+line);
+ }
+ return {steps,warnings:['Linux x86-64 runner supports the educational stdout write (syscall 1) and exit (syscall 60) patterns only.']};
+}
 function runAssembly(src,print,input){
+ if(/\bsyscall\b/i.test(src)&&/\bRAX\b/i.test(src))return runLinuxX64(src,print);
  const labels=new Map(),mem=new Map(),p=[],r={AX:0,BX:0,CX:0,DX:0,SI:0,DI:0,BP:0,SP:0,IP:0},f={zf:false,sf:false,cf:false,of:false},stack=[];
  const clean=s=>s.replace(/;.*$/,'').trim();
  for(const raw of src.split(/\r?\n/)){const s=clean(raw);if(!s)continue;const d=s.match(/^(\w+)\s+(db|dw|dd|dq)\s+(.+)$/i);if(d){let v=d[3].trim();if(/^['"].*['"]$/.test(v))v=v.slice(1,-1);const a=v.split(',').map(x=>x.trim());const parsed=a.map(x=>/^-?\d+$/.test(x)?Number(x):x.replace(/^['"]|['"]$/g,''));mem.set(d[1],parsed.length===1?parsed[0]:(parsed.every(x=>typeof x==='string')?parsed.join(''):parsed));continue;}if(/^(section|global|extern|bits|default|org|segment|ends|\.model|\.stack)\b/i.test(s))continue;const l=s.match(/^(\w+):$/);if(l){labels.set(l[1],p.length);continue;}p.push(s);}
