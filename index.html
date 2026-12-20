@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090e1b">
+<meta name="description" content="CodeBridge is a free, offline educational translator for supported Assembly, Python, C and Java code.">
+<title>CodeBridge — Code Translator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">C<span>↔</span>B</span><span><b>CodeBridge</b><small>Assembly · Python · C · Java</small></span></a>
+  <div class="top-right"><span class="pill"><i></i> Offline translator</span><a href="https://github.com/Fatima-Khalid01/CodeBridge" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div class="eyebrow">LEARN · TRANSLATE · UNDERSTAND</div>
+    <h1>Bridge the gap between<br><span>Assembly and high-level code.</span></h1>
+    <p>A browser-based learning tool for converting supported code patterns between Assembly, Python, C and Java.</p>
+    <div class="proof"><span>01&nbsp; No API key</span><span>02&nbsp; No AI calls</span><span>03&nbsp; Runs locally in your browser</span></div>
+  </section>
+  <section class="workspace">
+    <div class="section-head"><div><small>WORKSPACE</small><h2>Code translator</h2></div><div class="tools"><button id="exampleBtn" class="ghost">Load example</button><button id="clearBtn" class="ghost">Clear all</button></div></div>
+    <div class="language-row">
+      <label>FROM<select id="sourceLang"><option>Assembly</option><option>Python</option><option>C</option><option>Java</option></select></label>
+      <button id="swapBtn" class="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+      <label>TO<select id="targetLang"><option>Python</option><option>Assembly</option><option>C</option><option>Java</option></select></label>
+      <span class="hint">Choose a source and target language</span>
+    </div>
+    <div class="editors">
+      <section class="editor"><div class="editor-head"><b>Source code</b><span id="sourceTag">ASSEMBLY</span></div><textarea id="sourceCode" spellcheck="false" placeholder="Paste your source code here…"></textarea><div class="editor-foot"><span id="sourceCount">0 lines</span><button id="pasteBtn">PASTE</button></div></section>
+      <section class="editor output"><div class="editor-head"><b>Translated code</b><span id="targetTag">PYTHON</span></div><textarea id="outputCode" spellcheck="false" readonly placeholder="Your translated code will appear here…"></textarea><div class="editor-foot"><span id="outputCount">Waiting for translation</span><button id="copyBtn">COPY</button></div></section>
+    </div>
+    <div class="actions"><button id="translateBtn" class="primary">⇄ &nbsp;Translate code</button><button id="downloadBtn" class="ghost">Download output ↓</button></div>
+    <div id="status" class="status" role="status" aria-live="polite">Ready. Choose languages and enter code to begin.</div>
+    <div id="warnings" class="warnings" hidden></div>
+  </section>
+  <section class="cards">
+    <article><b>↗</b><h3>Built for learning</h3><p>Understand how simple instructions map to variables, arithmetic and assignments.</p></article>
+    <article><b>◇</b><h3>Private by design</h3><p>Translation runs in your browser. Your code is not sent to a server.</p></article>
+    <article><b>{ }</b><h3>Transparent rules</h3><p>Unsupported patterns are clearly marked instead of pretending to translate them.</p></article>
+  </section>
+  <section class="limits"><b>Educational translator — supported subset</b><p>Supports simple MOV, ADD, SUB, INC, DEC and basic arithmetic/assignment patterns. It is a rule-based learning aid, not a full compiler or CPU emulator. Complex control flow, flags, interrupts, pointers, arrays, macros and architecture-specific instructions may need manual work. Always review generated code.</p></section>
+  <footer><span>CodeBridge · Educational code translator</span><span>Made for understanding how code connects.</span></footer>
+</main>
+<script src="translator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
