@@ -24,9 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check translator.js && node --check app.js
+        run: node --check translator.js && node --check runner.js && node --check app.js
       - name: Run translator tests
-        run: node tests/test_translator.js
+        run: node tests/test_translator.js && node tests/test_runner.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
