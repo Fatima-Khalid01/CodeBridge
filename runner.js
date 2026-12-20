@@ -70,7 +70,12 @@ function braceToJS(src,lang){
   s=s.replace(/\bnew\s+(?:int|double|float|boolean|String)\s*\[\s*(\d+)\s*\]/g,'Array($1).fill(0)');
   s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s+(\w+)\s*\[\s*\]\s*=\s*\{/g,'let $1 = [');
   s=strip(s);
-  const ctor=classDepth>0&&className?s.match(new RegExp('^'+className+'\\s*\\(([^)]*)\\)\\s*(\\{)?
+  let meth=null;
+  if(classDepth>0&&className&&s.startsWith(className+'(')){
+   const rawArgs=s.slice(className.length+1,s.indexOf(')'));
+   const args=rawArgs.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+(\w+)/g,'$1');
+   s='constructor('+args+')'+(s.includes('{')?' {':'');
+  }else{meth=s.match(/^(?:void|int|double|float|long|short|char|boolean|String)\s+(\w+)\s*\(([^)]*)\)\s*(\{)?$/);}
   if(meth){const args=meth[2].replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+(\w+)/g,'$1');const inClass=depth>0&&classDepth>0;const constructor=inClass&&meth[1]===className;s=(inClass?(constructor?'constructor':meth[1]):'function '+meth[1])+'('+args+')'+(meth[3]||'');}
   s=s.replace(/\b(?:int|double|float|long|short|char|boolean|String)\s+([A-Za-z_]\w*)/g,'let $1');
   s=s.replace(/^\s*return\s+0\s*;\s*$/,'return;');
