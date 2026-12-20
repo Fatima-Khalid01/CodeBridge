@@ -63,7 +63,7 @@ function braceToJS(src,lang){
   if(/^public\s+class\s+/.test(s))s=s.replace(/^public\s+/,'');
   const cm=s.match(/^class\s+(\w+)/);if(cm)className=cm[1];
   if(/^(?:public\s+)?static\s+void\s+main\s*\(/.test(s))s=s.replace(/^(?:public\s+)?static\s+void\s+main\s*\([^)]*\)/,'main()');
-  if(/^(?:int|void|double|float|long|short|char)\s+main\s*\(/.test(s))s=s.replace(/^(?:int|void|double|float|long|short|char)\s+main\s*\(/,'function main(');
+  if(/^(?:int|void|double|float|long|short|char)\s+main\s*\(/.test(s))s=s.replace(/^(?:int|void|double|float|long|short|char)\s+main\s*\(\s*(?:void)?\s*\)/,'function main()');
   s=s.replace(/System\.out\.println\s*\(/g,'print(').replace(/System\.out\.print\s*\(/g,'print(').replace(/System\.out\.printf\s*\(/g,'cprint(').replace(/\bprintf\s*\(/g,'cprint(').replace(/\bputs\s*\(/g,'print(');
   s=s.replace(/Scanner\s+(\w+)\s*=\s*new\s+Scanner\s*\(System\.in\)\s*;/g,'var $1 = { nextInt: () => Number(input()), nextLine: () => input() };');
   s=s.replace(/for\s*\(\s*(?:int|long|short|var)\s+/g,'for (let ').replace(/for\s*\(\s*(?:String|char)\s+(\w+)\s*:\s*/g,'for (let $1 of ');
