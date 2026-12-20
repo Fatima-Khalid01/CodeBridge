@@ -9,7 +9,107 @@
   const argsOf = s => s.split(',').map(x => x.trim()).filter(Boolean);
   const memName = s => /^\[[A-Za-z_]\w*\]$/.test(s) ? s.slice(1, -1) : null;
 
+  function parseAssemblyData(value) {
+    const tokens = value.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|-?\d+|[^,\s]+/g) || [];
+    const parts = tokens.map(token => {
+      if (/^-?\d+$/.test(token)) return Number(token);
+      if (token.startsWith('"')) {
+        try { return JSON.parse(token); } catch { return token.slice(1, -1); }
+      }
+      if (token.startsWith("'")) return token.slice(1, -1).replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+      return token;
+    });
+    if (parts.length === 1) return parts[0];
+    if (parts.every(part => typeof part === 'number')) return parts;
+    return parts.map(part => typeof part === 'number' ? String.fromCharCode(part) : String(part)).join('');
+  }
+
+  function translateLinuxX64Syscalls(code, language) {
+    if (!/\bsyscall\b/i.test(code) || !/\bRAX\b/i.test(code)) return null;
+    const data = new Map(), constants = new Map(), regs = new Map();
+    for (const raw of code.split(/\r?\n/)) {
+      const line = clean(raw);
+      if (!line) continue;
+      let m = line.match(/^([A-Za-z_]\w*)\s+db\s+(.+)$/i);
+      if (m) { data.set(m[1], parseAssemblyData(m[2])); continue; }
+      m = line.match(/^([A-Za-z_]\w*)\s+equ\s+\$\s*-\s*([A-Za-z_]\w*)$/i);
+      if (m) {
+        const value = data.get(m[2]);
+        constants.set(m[1], typeof value === 'string' ? value.length : 0);
+      }
+    }
+
+    const parseImmediate = value => {
+      const v = value.trim();
+      if (/^-?\d+$/.test(v)) return Number(v);
+      if (/^0x[0-9a-f]+$/i.test(v)) return parseInt(v, 16);
+      if (/^[0-9a-f]+h$/i.test(v)) return parseInt(v.slice(0, -1), 16);
+      if (constants.has(v)) return constants.get(v);
+      if (data.has(v)) return { address: v };
+      return null;
+    };
+
+    const output = [];
+    let sawSupportedWrite = false, sawExit = false;
+    for (const raw of code.split(/\r?\n/)) {
+      const line = clean(raw);
+      if (!line || /^(section|global|bits|default)\b/i.test(line) || /^\.?(data|text)\b/i.test(line) || /^[A-Za-z_]\w*:$/.test(line)) continue;
+      let m = line.match(/^mov\s+(r[a-z]+)\s*,\s*(.+)$/i);
+      if (m) { regs.set(m[1].toLowerCase(), parseImmediate(m[2])); continue; }
+      m = line.match(/^xor\s+(r[a-z]+)\s*,\s*\1$/i);
+      if (m) { regs.set(m[1].toLowerCase(), 0); continue; }
+      if (/^syscall$/i.test(line)) {
+        const number = regs.get('rax');
+        if (number === 1 && regs.get('rdi') === 1) {
+          const pointer = regs.get('rsi');
+          const length = regs.get('rdx');
+          const text = pointer && pointer.address ? data.get(pointer.address) : null;
+          if (typeof text !== 'string' || typeof length !== 'number') {
+            return {
+              code: language === 'Python' ? '# Linux x86-64 write syscall could not be fully reconstructed.' : '// Linux x86-64 write syscall could not be fully reconstructed.',
+              warnings: ['The syscall write sequence is incomplete or uses unsupported addressing; no register variables were emitted.']
+            };
+          }
+          const value = text.slice(0, Math.max(0, length));
+          output.push(value);
+          sawSupportedWrite = true;
+        } else if (number === 60) {
+          sawExit = true;
+        } else {
+          return {
+            code: language === 'Python' ? '# Unsupported Linux x86-64 syscall sequence.' : '// Unsupported Linux x86-64 syscall sequence.',
+            warnings: ['Only the Linux x86-64 write-to-stdout (syscall 1) and exit (syscall 60) patterns are reconstructed.']
+          };
+        }
+      } else if (/^(ret|hlt|nop)$/i.test(line)) {
+        continue;
+      } else {
+        return null;
+      }
+    }
+
+    if (!sawSupportedWrite) {
+      return {
+        code: language === 'Python' ? '# No supported write-to-stdout syscall was found.' : '// No supported write-to-stdout syscall was found.',
+        warnings: ['Linux x86-64 syscall code was detected, but no complete write-to-stdout sequence was found.']
+      };
+    }
+    const text = output.join('');
+    if (language === 'Python') {
+      return { code: 'msg = ' + JSON.stringify(text) + '\nprint(msg, end="")', warnings: [] };
+    }
+    if (language === 'C') {
+      return { code: '#include <stdio.h>\n\nint main(void) {\n    printf(' + JSON.stringify(text) + ');\n    return 0;\n}', warnings: [] };
+    }
+    if (language === 'Java') {
+      return { code: 'public class Main {\n    public static void main(String[] args) {\n        System.out.print(' + JSON.stringify(text) + ');\n    }\n}', warnings: [] };
+    }
+    return { code: '# Linux x86-64 stdout: ' + JSON.stringify(text), warnings: [] };
+  }
+
   function assemblyToHigh(code, language) {
+    const linux64 = translateLinuxX64Syscalls(code, language);
+    if (linux64) return linux64;
     const py = language === 'Python', java = language === 'Java', c = language === 'C';
     const indent = java ? '        ' : '    ';
     const variables = new Map(), regs = new Map(), warnings = [], body = [];
