@@ -76,7 +76,7 @@ function braceToJS(src,lang){
   s=strip(s);
   s=s.replace(/\b([A-Z]\w*)\s+([a-z_]\w*)\s*=/g,'let $2 =');
   const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+\w+\s*;$/.test(s);
-  if(isClassField){const fm=s.match(/(?:int|double|float|long|short|char|boolean|String)\s*(?:\[\s*\])?\s+(\w+)\s*;/);if(fm)classFields.push(fm[1]);}
+  if(isClassField){const fm=s.match(/\s+([A-Za-z_]\w*)\s*;$/);if(fm)classFields.push(fm[1]);}
   let meth=null;
   if(classDepth>0&&className&&s.startsWith(className+'(')){
    const rawArgs=s.slice(className.length+1,s.indexOf(')'));
