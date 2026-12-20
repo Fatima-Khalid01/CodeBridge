@@ -34,9 +34,10 @@ This is not a full Python/C/Java compiler or a cycle-accurate 8086 emulator. Adv
 
 ## Translation support
 
-- Assembly → Python/C/Java: basic data declarations, MOV, ADD, SUB, INC, DEC and selected arithmetic patterns.
+- Assembly → Python/C/Java: reconstructs supported program behaviour rather than copying registers as variables. Current output patterns include Linux x86-64 `write`/`exit` syscalls, Linux 32-bit `int 80h` stdout writes, and DOS `int 21h` AH=09h/AH=02h` output. For example, a multi-instruction Assembly string-print sequence becomes one high-level `print("RAMA")` statement in Python.
+- Other supported Assembly data and arithmetic instructions are simplified where their meaning can be inferred. CPU registers, sections, and process-exit mechanics are not emitted as ordinary Python variables.
 - Python/C/Java → simplified 16-bit-style Assembly: simple declarations, assignments, basic arithmetic and increment/decrement patterns.
-- OOP and complex control flow are not fully reconstructed by the translator. Use the Run feature to practise supported Python/Java OOP examples, and review all translation notes carefully.
+- Assembly does not preserve all original high-level information (such as variable names, types, and intended structure). Complex or unrecognized instructions cannot always be uniquely converted back; CodeBridge flags unsupported patterns rather than pretending it can reconstruct them. OOP and complex control flow are not fully reconstructed by the translator. Use Run to practise supported Python/Java OOP examples, and review translation notes carefully.
 
 ## Safety and privacy
 
