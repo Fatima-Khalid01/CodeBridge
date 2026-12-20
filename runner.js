@@ -70,6 +70,7 @@ function braceToJS(src,lang){
   s=s.replace(/\bnew\s+(?:int|double|float|boolean|String)\s*\[\s*(\d+)\s*\]/g,'Array($1).fill(0)');
   s=s.replace(/(?:int|double|float|long|short|byte|char|boolean|String)\s+(\w+)\s*\[\s*\]\s*=\s*\{/g,'let $1 = [');
   s=strip(s);
+  s=s.replace(/\b([A-Z]\w*)\s+([a-z_]\w*)\s*=/g,'let $2 =');
   const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s+\w+\s*;$/.test(s);
   let meth=null;
   if(classDepth>0&&className&&s.startsWith(className+'(')){
