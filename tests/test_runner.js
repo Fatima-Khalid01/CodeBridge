@@ -29,4 +29,23 @@ assert.equal(assembly.output, 'A');
 const assemblyText = run('message db "Hello", "$"\nmov dx, message\nmov ah, 09h\nint 21h\nhlt', 'Assembly');
 assert.equal(assemblyText.error, undefined);
 assert.equal(assemblyText.output, 'Hello');
+
+const linux64 = `section .data
+msg db "RAMA", 10
+len equ $ - msg
+section .text
+global _start
+_start:
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, msg
+    mov rdx, len
+    syscall
+    mov rax, 60
+    xor rdi, rdi
+    syscall`;
+const linuxResult = run(linux64, 'Assembly');
+assert.equal(linuxResult.error, undefined);
+assert.equal(linuxResult.output, 'RAMA\n');
+
 console.log('CodeBridge runner tests passed.');
