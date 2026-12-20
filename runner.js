@@ -59,7 +59,6 @@ function braceToJS(src,lang){
  const strip=t=>t.replace(/\b(?:public|private|protected|static|final|abstract|synchronized|volatile|native)\s+/g,'');
  for(let s0 of src.replace(/\/\*[\s\S]*?\*\//g,'').split(/\r?\n/)){
   let s=s0.replace(/\/\/.*$/,'').trim();if(!s)continue;
-  const isClassField=classDepth>0&&depth===1&&/^(?:int|double|float|long|short|char|boolean|String)\s+\w+\s*;$/.test(s);
   if(/^#include\b|^import\b|^package\b|^using\s+namespace\b|^@Override\b/.test(s))continue;
   if(/^public\s+class\s+/.test(s))s=s.replace(/^public\s+/,'');
   const cm=s.match(/^class\s+(\w+)/);if(cm)className=cm[1];
