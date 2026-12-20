@@ -1,40 +1,65 @@
 # CodeBridge
 
-**A free, browser-based educational translator for simple Assembly, Python, C and Java patterns.**
+**A browser-based educational translator and local execution sandbox for beginner programming practice.**
 
-CodeBridge uses deterministic translation rules. It does **not** use AI, an API key, a backend, analytics, or external runtime services. The code is processed locally in the browser.
+CodeBridge has two separate features:
+
+1. **Translate** — deterministic rule-based conversion for a limited set of code patterns between Assembly, Python, C and Java.
+2. **Run** — a small local learning interpreter for common classroom examples. It runs in the browser and does not send source code to a server.
+
+No AI model, API key, external compilation service, backend or account is required.
 
 ## Run locally
 
-Download or clone this repository, then open `index.html` in a modern browser. No package installation or build step is required.
+Download or clone the repository, then open `index.html` in a modern browser. No package installation or build step is required.
 
 ## Deploy with GitHub Pages
 
 1. Open **Settings → Pages** in this repository.
 2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Push a commit to the `main` branch, or manually run the **Deploy CodeBridge to GitHub Pages** workflow from the Actions tab.
-4. Open the Pages URL shown in the workflow deployment.
+3. Push a commit to `main`, or manually run the **Deploy CodeBridge to GitHub Pages** workflow.
+4. Open the Pages URL shown by the completed deployment.
 
-The workflow publishes the static site from the repository root.
+## Execution support (learning subset)
 
-## Supported translation subset
+**Python:** variables, common expressions, print/input prompts, if/elif/else, for/while loops, range, functions, return values, lists, simple classes, objects, constructors, methods and basic inheritance patterns.
 
-- Assembly to Python, C and Java: basic `MOV`, `ADD`, `SUB`, `INC`, `DEC` and selected arithmetic instructions.
-- Python, C and Java to simplified 16-bit-style Assembly: simple variable declarations, assignments, basic arithmetic, compound assignments and increment/decrement.
-- High-level to high-level conversions use the simplified Assembly representation as an intermediate.
+**Java:** simple classes and objects, fields, constructors, methods, a Main class, variables, arithmetic, conditionals, loops, arrays in common forms, `System.out.println`, and a basic Scanner input prompt.
 
-## Limitations
+**C:** simple `main` programs, variables, arithmetic, conditions, loops, `printf` / `puts`, and basic function definitions. `scanf` is not emulated yet.
 
-This is an educational translator, not a complete compiler, assembler, disassembler or CPU emulator. Complex jumps and control flow, flags, I/O, interrupts, pointers, arrays, macros, functions and architecture-specific instructions may not be reconstructed. Division and some processor operations are simplified. Warnings are shown when patterns cannot be translated reliably. Always review generated code and test it in the appropriate toolchain before using it.
+**8086 Assembly:** a learning subset of MOV, ADD, SUB, INC, DEC, CMP, basic conditional jumps, LOOP, PUSH/POP, CALL/RET, selected bitwise operations and a small DOS interrupt output/input subset.
 
-## Privacy and security
+This is not a full Python/C/Java compiler or a cycle-accurate 8086 emulator. Advanced language syntax, third-party libraries, full Java APIs, pointers, complex memory access, file operations, graphics, threading, many C input patterns and many operating-system/BIOS Assembly services are not supported.
 
-There are no API credentials or secrets in this project. Translation takes place in the browser. Never commit API keys, passwords, or `.env` files to GitHub.
+## Translation support
+
+- Assembly → Python/C/Java: basic data declarations, MOV, ADD, SUB, INC, DEC and selected arithmetic patterns.
+- Python/C/Java → simplified 16-bit-style Assembly: simple declarations, assignments, basic arithmetic and increment/decrement patterns.
+- OOP and complex control flow are not fully reconstructed by the translator. Use the Run feature to practise supported Python/Java OOP examples, and review all translation notes carefully.
+
+## Safety and privacy
+
+Code is interpreted locally in your browser. There are no API credentials, server-side execution services or analytics. Avoid pasting code you do not trust into any online editor. The local runner has an execution loop limit, but it is still an educational sandbox, not a security boundary.
+
+## Tests
+
+Run the checks with Node.js:
+
+```bash
+node --check translator.js
+node --check runner.js
+node --check app.js
+node tests/test_translator.js
+node tests/test_runner.js
+```
 
 ## Project files
 
 - `index.html` — application interface
-- `styles.css` — responsive styling
-- `translator.js` — rule-based translation engine
-- `app.js` — browser interactions
-- `.github/workflows/deploy.yml` — GitHub Pages deployment workflow
+- `styles.css` — responsive layout and styling
+- `translator.js` — rule-based translator
+- `runner.js` — local educational execution engine
+- `app.js` — browser interactions and examples
+- `tests/` — translator and runner smoke tests
+- `.github/workflows/deploy.yml` — GitHub Pages deployment and checks
